@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แชทมรณะ: ห้อง ม.5/4 (Hardcore Mystery Edition)</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลด Google Fonts: Sarabun & Prompt & Share Tech Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #030305;
+            color: #e4e4e7;
+            min-height: 100vh;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        .font-title {
+            font-family: 'Prompt', sans-serif;
+        }
+        .font-mono-code {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .phone-frame {
+            box-shadow: 0 0 70px rgba(225, 29, 72, 0.2), inset 0 0 0 2px #27272a;
+        }
+        @keyframes msgSlideIn {
+            0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .msg-bubble {
+            animation: msgSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes phoneVibrate {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-3px, 1px) rotate(-0.6deg); }
+            40% { transform: translate(3px, -1px) rotate(0.6deg); }
+            60% { transform: translate(-2px, -2px) rotate(-0.4deg); }
+            80% { transform: translate(2px, 2px) rotate(0.4deg); }
+        }
+        .vibrate-phone {
+            animation: phoneVibrate 0.28s infinite;
+        }
+        @keyframes glitchRed {
+            0% { filter: hue-rotate(0deg) contrast(100%); }
+            30% { filter: hue-rotate(90deg) contrast(250%) invert(18%); transform: skewX(-4deg); }
+            60% { filter: hue-rotate(-90deg) contrast(220%); transform: skewX(4deg); }
+            100% { filter: hue-rotate(0deg) contrast(100%); transform: skewX(0deg); }
+        }
+        .glitch-active {
+            animation: glitchRed 0.35s ease-in-out;
+        }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+        .dot-1 { animation: typingBounce 1.2s infinite 0s; }
+        .dot-2 { animation: typingBounce 1.2s infinite 0.2s; }
+        .dot-3 { animation: typingBounce 1.2s infinite 0.4s; }
+        @keyframes wavePulse {
+            0%, 100% { height: 6px; }
+            50% { height: 22px; }
+        }
+        .wave-bar { animation: wavePulse 0.6s infinite ease-in-out; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-2 sm:p-4">
+
+    <!-- ตัวเครื่องโทรศัพท์จำลอง -->
+    <div id="phone-device" class="phone-frame w-full max-w-md bg-zinc-950 rounded-[2.2rem] border-4 border-zinc-800 overflow-hidden flex flex-col min-h-[90vh] sm:min-h-[820px] relative">
+
+        <!-- แถบ Status Bar ด้านบนมือถือ -->
+        <div class="bg-zinc-950 px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] text-zinc-400 font-semibold border-b border-zinc-900">
+            <span id="phone-clock" class="font-mono-code text-zinc-300">01:13 AM</span>
+            <div class="w-20 h-4 bg-black rounded-full border border-zinc-800"></div>
+            <div class="flex items-center gap-1.5">
+                <span class="text-rose-500 animate-pulse text-[10px]">SOS ONLY</span>
+                <span id="phone-batt" class="text-amber-400 font-mono-code">28% 🔋</span>
+            </div>
+        </div>
+
+        <!-- ==================== 1. หน้าจอล็อกสกรีน (LOCK SCREEN) ==================== -->
+        <div id="screen-lock" class="flex-1 flex flex-col justify-between p-6 text-center bg-gradient-to-b from-zinc-900 via-zinc-950 to-black relative">
+            <div class="mt-4">
+                <div class="inline-block bg-rose-950/80 border border-rose-800 text-rose-400 text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-2">
+                    ULTIMATE DIRECTOR'S CUT • 16 บท + หักมุม 2 ชั้น
+                </div>
+                <div class="font-mono-code text-5xl font-bold text-white tracking-tight">01:13</div>
+                <div class="text-xs text-zinc-400 mt-1">คืนวันศุกร์ที่ 13 • แบตเตอรี่คงเหลือ 28%</div>
+            </div>
+
+            <!-- ปุ่มและแถบสถานะสมาชิกบนหน้าจอล็อกสกรีน -->
+            <div class="mt-3">
+                <button id="btn-open-auth" onclick="openAuthModal('login')" class="w-full py-2 px-3 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-xs font-title font-semibold text-zinc-200 flex items-center justify-center gap-1.5 transition">
+                    <span>👤</span> เข้าสู่ระบบ / สมัครสมาชิก
+                </button>
+                <div id="auth-profile-bar" class="hidden bg-zinc-900/90 border border-rose-900/60 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2 text-left">
+                        <span class="text-sm">🕵️</span>
+                        <div>
+                            <div class="font-bold text-white leading-tight">ผู้สืบสวน: <span id="auth-username-display" class="text-rose-400">-</span></div>
+                            <div class="text-[10px] text-zinc-400">ปลดล็อกฉากจบ: <b id="auth-endings-display" class="text-amber-400">0/4</b> แบบ</div>
+                        </div>
+                    </div>
+                    <button onclick="logoutUser()" class="text-[10px] text-rose-400 hover:text-rose-300 border border-rose-800/60 bg-rose-950/40 px-2 py-1 rounded-lg transition">
+                        ออก
+                    </button>
+                </div>
+            </div>
+
+            <div class="my-auto space-y-2.5 text-left">
+                <div class="bg-zinc-900/95 border border-zinc-800 rounded-2xl p-3.5 shadow-lg">
+                    <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
+                        <span class="flex items-center gap-1.5 font-bold text-emerald-400">💬 SchoolChat (Encrypted)</span>
+                        <span>เมื่อสักครู่</span>
+                    </div>
+                    <div class="text-xs font-bold text-white">ห้อง ม.5/4 (ตึกเรียนเก่า)</div>
+                    <div class="text-xs text-zinc-300 mt-0.5">พลอยใส: "ในเครื่องนี้มีทั้ง [คลังภาพ] [ไฟล์เสียง] และ [โน้ตลับ]... อย่าเชื่อใจใครในห้องนี้เด็ดขาด!"</div>
+                </div>
+
+                <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-3 flex items-center justify-between text-xs">
+                    <span class="text-zinc-400">🏆 ฉากจบที่ปลดล็อกแล้ว:</span>
+                    <span id="lock-endings-count" class="font-mono-code font-bold text-amber-400">0 / 4 แบบ</span>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="unlockPhone()" class="w-full py-3.5 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-title font-bold text-sm shadow-[0_0_25px_rgba(225,29,72,0.5)] transition active:scale-98">
+                    🔓 ปลดล็อกหน้าจอเพื่อเริ่มสืบสวน
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 2. หน้าจอแอปแชทหลัก (CHAT APP SCREEN) ==================== -->
+        <div id="screen-chat" class="hidden flex-1 flex flex-col justify-between bg-zinc-950">
+            
+            <!-- แถบหัวห้องแชท + ปุ่มเปิด 3 แอปหลักฐานในเครื่อง -->
+            <div class="bg-zinc-900/95 border-b border-zinc-800 px-3 py-2 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-rose-950 border border-rose-700 flex items-center justify-center text-sm shrink-0">
+                        👻
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white leading-tight">ห้อง ม.5/4 (ตึกเก่า)</div>
+                        <div class="text-[10px] text-emerald-400">● ออนไลน์อยู่ 4 คน</div>
+                    </div>
+                </div>
+
+                <!-- แถบเครื่องมือสืบสวน 3 แอปในเครื่อง (คลังภาพ / ไฟล์เสียง / โน้ตลับ) -->
+                <div class="flex items-center gap-1">
+                    <button onclick="openAppModal('gallery')" class="px-2 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/60 text-[11px] font-bold text-amber-300 flex items-center gap-1 relative">
+                        <span>🖼️</span> ภาพ(<span id="photo-count-badge">2</span>)
+                        <span id="badge-gallery" class="w-2 h-2 rounded-full bg-rose-500 absolute -top-0.5 -right-0.5"></span>
+                    </button>
+                    <button onclick="openAppModal('audio')" class="px-2 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/60 text-[11px] font-bold text-sky-300 flex items-center gap-1 relative">
+                        <span>🎙️</span> เสียง
+                        <span id="badge-audio" class="w-2 h-2 rounded-full bg-rose-500 absolute -top-0.5 -right-0.5"></span>
+                    </button>
+                    <button onclick="openAppModal('notes')" class="px-2 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/60 text-[11px] font-bold text-purple-300 flex items-center gap-1 relative">
+                        <span>📝</span> โน้ต
+                        <span id="badge-notes" class="hidden w-2 h-2 rounded-full bg-rose-500 absolute -top-0.5 -right-0.5"></span>
+                    </button>
+                    <button onclick="openSettingsModal()" class="p-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs border border-zinc-700" title="ตั้งค่า API URL & Token">
+                        <span>⚙️</span>
+                    </button>
+                    <button onclick="toggleAudio()" class="p-1.5 rounded-xl bg-zinc-800 text-zinc-300 text-xs border border-zinc-700">
+                        <span id="sound-btn-icon">🔊</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- แถบวัดค่าความเสี่ยง + แบตเตอรี่ -->
+            <div class="bg-zinc-900/70 px-4 py-1.5 border-b border-zinc-800/80 flex items-center justify-between text-[11px]">
+                <div class="flex items-center gap-2">
+                    <span class="text-zinc-400">ความเสี่ยง:</span>
+                    <div class="w-20 h-2 bg-zinc-800 rounded-full overflow-hidden">
+                        <div id="suspicion-bar" class="h-full bg-gradient-to-r from-amber-500 to-rose-600 transition-all duration-300" style="width: 15%"></div>
+                    </div>
+                    <span id="suspicion-text" class="font-bold text-rose-400">15%</span>
+                </div>
+                <div class="text-zinc-400">
+                    แบต: <b id="batt-sub-text" class="text-amber-400">28%</b>
+                </div>
+            </div>
+
+            <!-- พื้นที่กล่องข้อความแชท -->
+            <div id="chat-feed" class="flex-1 p-3.5 space-y-3 overflow-y-auto max-h-[50vh] sm:max-h-[460px] scroll-smooth">
+                <!-- ข้อความแชท -->
+            </div>
+
+            <!-- สถานะ "กำลังพิมพ์..." -->
+            <div id="typing-indicator" class="hidden px-4 py-1.5 text-xs text-rose-400 flex items-center gap-1.5">
+                <span id="typing-name" class="font-bold">พลอยใส</span> กำลังพิมพ์
+                <span class="flex gap-0.5">
+                    <span class="w-1 h-1 rounded-full bg-rose-400 dot-1"></span>
+                    <span class="w-1 h-1 rounded-full bg-rose-400 dot-2"></span>
+                    <span class="w-1 h-1 rounded-full bg-rose-400 dot-3"></span>
+                </span>
+            </div>
+
+            <!-- แผงเลือกคำตอบ หรือ พิมพ์รหัสผ่าน -->
+            <div class="bg-zinc-900 border-t border-zinc-800 p-3 space-y-2">
+                <div class="text-[11px] text-zinc-400 flex justify-between px-1">
+                    <span id="action-prompt-label">เลือกการกระทำของคุณ:</span>
+                    <span id="step-counter" class="text-zinc-500 font-mono-code">CH 01 / 16</span>
+                </div>
+
+                <!-- โหมดที่ 1: ปุ่มเลือกช้อยส์ -->
+                <div id="reply-options" class="space-y-2"></div>
+
+                <!-- โหมดที่ 2: ช่องพิมพ์รหัสผ่าน / คำตอบเอง -->
+                <div id="puzzle-input-box" class="hidden space-y-2">
+                    <div class="text-[11px] text-amber-300 bg-amber-950/50 border border-amber-800/70 px-3 py-1.5 rounded-xl">
+                        🔍 <span id="puzzle-hint-text">ตรวจสอบหลักฐานในเครื่องแล้วพิมพ์คำตอบด้านล่าง</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="puzzle-answer-field" type="text" placeholder="พิมพ์รหัสหรือคำตอบที่นี่..."
+                            class="flex-1 bg-zinc-950 border-2 border-zinc-700 focus:border-rose-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none font-mono-code"
+                            onkeydown="if(event.key==='Enter') submitPuzzleAnswer()">
+                        <button onclick="submitPuzzleAnswer()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-title font-bold text-xs shadow-md">
+                            ส่งคำตอบ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 3. หน้าจอสายเรียกเข้าหลอนๆ ==================== -->
+        <div id="screen-call" class="hidden absolute inset-0 z-30 bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-8 text-center">
+            <div class="mt-8">
+                <div class="text-xs text-rose-500 font-bold tracking-widest uppercase animate-pulse">สายเรียกเข้าไม่ทราบหมายเลข</div>
+                <div class="w-24 h-24 rounded-full bg-rose-950/80 border-2 border-rose-600 mx-auto my-5 flex items-center justify-center text-4xl shadow-[0_0_30px_rgba(225,29,72,0.5)]">
+                    👤
+                </div>
+                <h3 id="call-caller-name" class="font-title text-2xl font-bold text-white">พลอยใส (ห้องเก็บของ)</h3>
+                <p class="text-xs text-zinc-400 mt-1">โทรผ่าน SchoolChat Audio...</p>
+            </div>
+
+            <div id="call-transcript" class="hidden bg-zinc-900 border border-rose-800/70 rounded-2xl p-4 text-xs text-rose-300 leading-relaxed max-w-xs">
+                "เสียงกระซิบผ่านสาย..."
+            </div>
+
+            <div id="call-buttons" class="w-full flex justify-around items-center mb-6">
+                <button onclick="handleCallAction('reject')" class="w-16 h-16 rounded-full bg-zinc-800 hover:bg-zinc-700 text-rose-500 flex items-center justify-center text-2xl shadow-lg">
+                    📵
+                </button>
+                <button onclick="handleCallAction('accept')" class="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-[0_0_25px_rgba(16,185,129,0.5)] animate-bounce">
+                    📞
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 4. หน้าต่างแอปสืบสวนในเครื่อง (GALLERY / AUDIO / NOTES) ==================== -->
+        <div id="modal-app" class="hidden absolute inset-0 z-30 bg-zinc-950/98 backdrop-blur-md flex flex-col p-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-3">
+                <div>
+                    <h3 id="modal-app-title" class="font-title font-bold text-base text-amber-400">🖼️ คลังภาพและไฟล์ลับในเครื่อง</h3>
+                    <p id="modal-app-sub" class="text-[11px] text-zinc-400">สังเกตรายละเอียดและรหัสผ่านให้ครบทุกจุด!</p>
+                </div>
+                <button onclick="closeAppModal()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">กลับไปแชท</button>
+            </div>
+
+            <!-- แท็บสลับดู 3 แอปภายในหน้าต่างเดียว -->
+            <div class="grid grid-cols-3 gap-1.5 mb-3">
+                <button onclick="openAppModal('gallery')" id="subtab-gallery" class="py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-zinc-950">🖼️ คลังภาพ</button>
+                <button onclick="openAppModal('audio')" id="subtab-audio" class="py-1.5 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300">🎙️ บันทึกเสียง</button>
+                <button onclick="openAppModal('notes')" id="subtab-notes" class="py-1.5 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300">📝 โน้ตลับ</button>
+            </div>
+
+            <div id="app-content-list" class="flex-1 overflow-y-auto space-y-3.5 pr-1">
+                <!-- เนื้อหาของแต่ละแอปจะถูกเรนเดอร์ตรงนี้ -->
+            </div>
+        </div>
+
+        <!-- ==================== 5. หน้าจอสรุปฉากจบ (ENDING SCREEN) ==================== -->
+        <div id="screen-end" class="hidden flex-1 flex flex-col items-center justify-between p-6 text-center bg-gradient-to-b from-zinc-950 via-rose-950/20 to-black">
+            <div class="text-xs text-zinc-500 font-semibold">บันทึกเหตุการณ์สิ้นสุดลง</div>
+
+            <div class="my-auto space-y-4 max-w-xs">
+                <div id="end-emoji" class="text-6xl">💀</div>
+                <div id="end-badge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-rose-950 text-rose-400 border border-rose-800">
+                    BAD ENDING
+                </div>
+                <h2 id="end-title" class="font-title text-2xl font-bold text-white">
+                    คุณกลายเป็นสมาชิกใหม่ของห้อง ม.5/4
+                </h2>
+                <p id="end-desc" class="text-xs sm:text-sm text-zinc-300 leading-relaxed bg-zinc-900/90 p-4 rounded-2xl border border-zinc-800">
+                    รายละเอียดฉากจบ...
+                </p>
+            </div>
+
+            <button onclick="restartGame()" class="w-full py-3.5 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-title font-bold text-sm shadow-lg transition">
+                🔄 เล่นใหม่อีกครั้ง (ท้าทายฉากจบที่แท้จริง)
+            </button>
+        </div>
+
+        <!-- ==================== 6. หน้าต่างตั้งค่า API URL & TOKEN ==================== -->
+        <div id="modal-settings" class="hidden absolute inset-0 z-40 bg-zinc-950/95 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-zinc-900 border border-zinc-700 rounded-2xl p-5 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+                    <div>
+                        <h3 class="font-title font-bold text-sm text-white">⚙️ ตั้งค่าการเชื่อมต่อ API</h3>
+                        <p class="text-[11px] text-zinc-400">กรอก URL และ Token สำหรับส่งข้อมูลเกม</p>
+                    </div>
+                    <button onclick="closeSettingsModal()" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
+                </div>
+
+                <div class="space-y-3 text-left">
+                    <div>
+                        <label for="cfg-api-url" class="block text-xs font-bold text-zinc-300 mb-1">API / Webhook URL</label>
+                        <input id="cfg-api-url" type="url" placeholder="https://example.com/api/webhook"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono-code">
+                    </div>
+
+                    <div>
+                        <label for="cfg-api-token" class="block text-xs font-bold text-zinc-300 mb-1">Bearer Token / API Key</label>
+                        <input id="cfg-api-token" type="password" placeholder="ใส่ Token ของคุณที่นี่..."
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono-code">
+                    </div>
+
+                    <div id="cfg-status-msg" class="hidden text-[11px] px-3 py-2 rounded-xl border"></div>
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button onclick="testApiConnection()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-title font-bold text-xs border border-zinc-700 transition">
+                        ทดสอบส่งข้อมูล
+                    </button>
+                    <button onclick="saveApiSettings()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-title font-bold text-xs shadow-md transition">
+                        บันทึกการตั้งค่า
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 7. หน้าต่างสมัครสมาชิก & เข้าสู่ระบบ ==================== -->
+        <div id="modal-auth" class="hidden absolute inset-0 z-40 bg-zinc-950/95 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-zinc-900 border border-rose-900/70 rounded-2xl p-5 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+                    <div>
+                        <h3 class="font-title font-bold text-sm text-rose-400">👤 บัญชีผู้สืบสวน ม.5/4</h3>
+                        <p class="text-[11px] text-zinc-400">สมัครสมาชิกเพื่อบันทึกประวัติการเล่น</p>
+                    </div>
+                    <button onclick="closeAuthModal()" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
+                </div>
+
+                <!-- แท็บสลับ เข้าสู่ระบบ / สมัครสมาชิก -->
+                <div class="grid grid-cols-2 gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+                    <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-1.5 rounded-lg text-xs font-title font-bold bg-rose-600 text-white transition">
+                        เข้าสู่ระบบ
+                    </button>
+                    <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-1.5 rounded-lg text-xs font-title font-bold text-zinc-400 hover:text-white transition">
+                        สมัครสมาชิก
+                    </button>
+                </div>
+
+                <div id="auth-status-msg" class="hidden text-[11px] px-3 py-2 rounded-xl border"></div>
+
+                <!-- ฟอร์มเข้าสู่ระบบ -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3 text-left">
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">ชื่อผู้ใช้ (Username)</label>
+                        <input id="login-username" type="text" required placeholder="เช่น detective_01"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono-code">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">รหัสผ่าน (Password)</label>
+                        <input id="login-password" type="password" required placeholder="••••••"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-title font-bold text-xs shadow-md transition">
+                        เข้าสู่ระบบ
+                    </button>
+                </form>
+
+                <!-- ฟอร์มสมัครสมาชิก -->
+                <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3 text-left">
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">ชื่อผู้ใช้ (Username)</label>
+                        <input id="reg-username" type="text" required minlength="3" placeholder="อย่างน้อย 3 ตัวอักษร"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono-code">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">รหัสผ่าน (Password)</label>
+                        <input id="reg-password" type="password" required minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">ยืนยันรหัสผ่าน (Confirm Password)</label>
+                        <input id="reg-confirm" type="password" required minlength="4" placeholder="กรอกรหัสผ่านอีกครั้ง"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-title font-bold text-xs shadow-md transition">
+                        สร้างบัญชีใหม่
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==================== 1. ระบบเสียงหลอนแจ้งเตือนแชท (WEB AUDIO SFX) ====================
+        let soundOn = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleAudio() {
+            soundOn = !soundOn;
+            const icon = document.getElementById('sound-btn-icon');
+            if (icon) icon.textContent = soundOn ? '🔊' : '🔇';
+        }
+
+        function playChatSfx(type) {
+            if (!soundOn) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'msg') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(760, now);
+                    osc.frequency.exponentialRampToValueAtTime(1120, now + 0.08);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'ghost') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(140, now);
+                    osc.frequency.linearRampToValueAtTime(55, now + 0.35);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                    osc.start(now);
+                    osc.stop(now + 0.38);
+                } else if (type === 'ring') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.setValueAtTime(660, now + 0.15);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                }
+            } catch (e) {}
+        }
+
+        // ==================== 2. ฐานข้อมูลหลักฐาน 3 แอป (GALLERY + AUDIO MEMOS + SECRET NOTES) ====================
+        const EVIDENCE_PHOTOS = [
+            {
+                id: 'photo1',
+                title: '📷 หลักฐาน #1: ภาพถ่ายจากในห้องเก็บของ (13 ต.ค. 2559)',
+                caption: 'ภาพสุดท้ายในกล้อง: ประตูเหล็กถูกล็อกจากด้านนอก บนกระดานไวท์บอร์ดเก่ามีรอยเล็บขูดเป็นตัวเลขรหัสประตูหนีไฟ!',
+                svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" class="w-full h-auto aspect-[360/190] rounded-xl bg-zinc-950 border-2 border-zinc-700 block">
+                    <rect width="360" height="190" fill="#09090b"/>
+                    <rect x="40" y="15" width="110" height="155" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+                    <rect x="45" y="166" width="100" height="4" fill="#fef08a" opacity="0.6"/>
+                    <circle cx="135" cy="95" r="4" fill="#71717a"/>
+                    <rect x="175" y="28" width="160" height="110" rx="4" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                    <text x="255" y="52" fill="#94a3b8" font-size="10" text-anchor="middle">รหัสประตูหนีไฟตึกเก่า</text>
+                    <text x="255" y="95" fill="#f43f5e" font-size="28" font-weight="bold" letter-spacing="4" text-anchor="middle">4913</text>
+                    <text x="255" y="122" fill="#fda4af" font-size="9" text-anchor="middle">"หนาว... ช่วยด้วย..."</text>
+                    <circle cx="95" cy="70" r="14" fill="#000000"/>
+                    <ellipse cx="95" cy="120" rx="22" ry="38" fill="#000000"/>
+                    <circle cx="90" cy="68" r="2" fill="#ffffff"/>
+                    <circle cx="100" cy="68" r="2" fill="#ffffff"/>
+                </svg>`
+            },
+            {
+                id: 'photo2',
+                title: '📷 หลักฐาน #2: ตารางเวรทำความสะอาดห้อง ม.5/4',
+                caption: 'ภาพถ่ายบอร์ดหลังห้องเรียน: ดูรายชื่อคนที่มีเวรล็อกประตูตึกเก่าในคืนวันศุกร์ที่ 13!',
+                svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" class="w-full h-auto aspect-[360/190] rounded-xl bg-zinc-950 border-2 border-zinc-700 block">
+                    <rect width="360" height="190" fill="#172554"/>
+                    <rect x="20" y="15" width="320" height="160" rx="8" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+                    <text x="180" y="38" fill="#fde047" font-size="13" font-weight="bold" text-anchor="middle">📋 ตารางเวรล็อกประตูตึกเก่า ม.5/4</text>
+                    <line x1="35" y1="48" x2="325" y2="48" stroke="#60a5fa" stroke-width="1"/>
+                    <text x="45" y="70" fill="#e2e8f0" font-size="11">• วันจันทร์ - อังคาร : นัท &amp; ต้นกล้า</text>
+                    <text x="45" y="94" fill="#e2e8f0" font-size="11">• วันพุธ - พฤหัสบดี : พลอยใส &amp; แก้ม</text>
+                    <rect x="38" y="106" width="284" height="26" rx="4" fill="#7f1d1d" stroke="#f87171" stroke-width="1.5"/>
+                    <text x="45" y="123" fill="#fecaca" font-size="11" font-weight="bold">• วันศุกร์ (คืนเกิดเหตุ) : มินตรา &amp; ครูสมชาย</text>
+                    <text x="180" y="156" fill="#93c5fd" font-size="10" text-anchor="middle">หมายเหตุ: ผู้ถือพวงกุญแจสำรองคือ [มินตรา]</text>
+                </svg>`
+            },
+            {
+                id: 'photo3',
+                title: '📷 หลักฐาน #3: ภาพวงจรปิดโถงทางเดินชั้น 3 (00:13 น.)',
+                caption: 'ภาพจากกล้อง CCTV: สังเกตสิ่งที่คนร้ายทำตกไว้หน้าประตูห้องเก็บของ!',
+                svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" class="w-full h-auto aspect-[360/190] rounded-xl bg-zinc-950 border-2 border-zinc-700 block">
+                    <rect width="360" height="190" fill="#022c22"/>
+                    <text x="180" y="22" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle">CCTV CAM-03 // 13-10-2559 00:13:44</text>
+                    <polygon points="0,190 90,110 270,110 360,190" fill="#064e3b"/>
+                    <circle cx="150" cy="65" r="13" fill="#000000"/>
+                    <ellipse cx="150" cy="105" rx="20" ry="34" fill="#000000"/>
+                    <circle cx="225" cy="144" r="20" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 2"/>
+                    <rect x="216" y="138" width="18" height="12" rx="2" fill="#fbbf24"/>
+                    <text x="225" y="178" fill="#fca5a5" font-size="11" font-weight="bold" text-anchor="middle">วัตถุตกอยู่: บัตรประจำตัวสภานักเรียน</text>
+                </svg>`
+            },
+            {
+                id: 'photo4',
+                title: '📷 หลักฐาน #4: แชทลับที่พลอยใสแคปหน้าจอไว้ก่อนตาย',
+                caption: 'หลักฐานชิ้นสำคัญ: มีคนขู่พลอยใสเรื่องข้อสอบรั่ว! ดูรหัสตู้เซฟเก็บหลักฐานในข้อความสุดท้าย',
+                svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" class="w-full h-auto aspect-[360/190] rounded-xl bg-zinc-950 border-2 border-zinc-700 block">
+                    <rect width="360" height="190" fill="#18181b"/>
+                    <rect x="20" y="14" width="320" height="162" rx="10" fill="#27272a" stroke="#52525b" stroke-width="1.5"/>
+                    <rect x="35" y="26" width="215" height="34" rx="8" fill="#3f3f46"/>
+                    <text x="45" y="41" fill="#fca5a5" font-size="10" font-weight="bold">Unknown: ถ้าแกเอาเรื่องข้อสอบรั่วไปฟ้อง ผอ.</text>
+                    <text x="45" y="53" fill="#fca5a5" font-size="10">แกไม่ได้ออกจากตึกเก่าคืนนี้แน่!</text>
+                    <rect x="110" y="68" width="215" height="34" rx="8" fill="#be123c"/>
+                    <text x="120" y="83" fill="#ffffff" font-size="10">พลอยใส: ฉันซ่อนแฟลชไดรฟ์ไว้ในตู้เซฟชั้น 1</text>
+                    <text x="120" y="95" fill="#ffffff" font-size="10">ต่อให้ขังฉันไว้ ความจริงก็ต้องเปิดเผย!</text>
+                    <rect x="35" y="114" width="290" height="48" rx="6" fill="#09090b" stroke="#fbbf24" stroke-width="1.5"/>
+                    <text x="180" y="132" fill="#fde047" font-size="11" font-weight="bold" text-anchor="middle">🔐 รหัสตู้เซฟเหล็กชั้น 1 (วันเกิดพลอยใส)</text>
+                    <text x="180" y="153" fill="#38bdf8" font-size="18" font-weight="bold" letter-spacing="3" text-anchor="middle">0813</text>
+                </svg>`
+            },
+            {
+                id: 'photo5',
+                title: '📷 หลักฐาน #5: แผนผังทางออกลับห้องใต้ดิน',
+                caption: 'แผนผังฉุกเฉิน: ประตูใหญ่ชั้น 1 ถูกล็อกตาย ต้องออกทางประตูห้องใต้ดินฝั่งทิศไหน?',
+                svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" class="w-full h-auto aspect-[360/190] rounded-xl bg-zinc-950 border-2 border-zinc-700 block">
+                    <rect width="360" height="190" fill="#0f172a"/>
+                    <rect x="25" y="16" width="310" height="158" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+                    <text x="180" y="38" fill="#7dd3fc" font-size="12" font-weight="bold" text-anchor="middle">🗺️ แผนผังทางออกฉุกเฉินตึกเก่า</text>
+                    <rect x="120" y="50" width="120" height="24" rx="4" fill="#7f1d1d"/>
+                    <text x="180" y="66" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">ทิศเหนือ: ประตูใหญ่ (ล็อกตาย)</text>
+                    <rect x="38" y="90" width="125" height="32" rx="4" fill="#065f46" stroke="#34d399" stroke-width="1.5"/>
+                    <text x="100" y="110" fill="#a7f3d0" font-size="10" font-weight="bold" text-anchor="middle">ทิศตะวันตก: ทางออกลับ ✅</text>
+                    <rect x="197" y="90" width="125" height="32" rx="4" fill="#7f1d1d"/>
+                    <text x="259" y="110" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">ทิศตะวันออก: ทางตัน ❌</text>
+                    <text x="180" y="152" fill="#cbd5e1" font-size="10" text-anchor="middle">คำเตือน: อย่าวิ่งไปทางทิศตะวันออกเด็ดขาด!</text>
+                </svg>`
+            }
+        ];
+
+        // ฐานข้อมูลไฟล์บันทึกเสียง (Voice Memos)
+        const VOICE_MEMOS = [
+            {
+                id: 'rec1',
+                title: '🎙️ REC_001.m4a (ความยาว 00:14)',
+                date: 'บันทึกเมื่อ: 13 ต.ค. 2559 • 23:58 น.',
+                transcript: '“(เสียงหอบหายใจถี่)... มินตราไม่ได้ทำคนเดียว... ฉันได้ยินเสียงผู้ชายอีกคนยืนสั่งการอยู่หน้าประตู... เขาสวมนาฬิกาข้อมือสายเหล็กและพูดว่า ‘ล็อกให้แน่น พรุ่งนี้เช้าค่อยจัดฉากว่าอุบัติเหตุ’...”'
+            },
+            {
+                id: 'rec2',
+                title: '🎙️ REC_002_HIDDEN.m4a (ไฟล์เสียงที่กู้คืนได้)',
+                date: 'บันทึกเมื่อ: 14 ต.ค. 2559 • 00:19 น.',
+                transcript: '“(เสียงเคาะเหล็กดังปังๆ)... ไอ้คนขายข้อสอบตัวจริงที่ร่วมมือกับมินตรา... ชื่อของมันอยู่ในสมุดโน้ตลับหน้าสุดท้าย... อย่าให้มันหนีไปได้!...”'
+            }
+        ];
+
+        // ฐานข้อมูลสมุดโน้ตลับ (Secret Notes)
+        const SECRET_NOTES = [
+            {
+                title: '📝 บันทึกรหัสผ่านส่วนตัวของพลอยใส',
+                body: '• รหัส Wi-Fi ห้องสมุด: Lib2559\n• รหัสปลดล็อกตู้เซฟ: ใช้วันเดือนเกิดตัวเอง (0813)\n• หมายเหตุ: เก็บหลักฐานการโอนเงินค่าซื้อข้อสอบไว้ในแฟลชไดรฟ์สีแดง'
+            },
+            {
+                title: '⚠️ รายชื่อผู้สมรู้ร่วมคิดคดีข้อสอบรั่ว (สำคัญมาก!)',
+                body: 'จากการแอบดูสลิปโอนเงินในห้องสภานักเรียน คนที่ขโมยข้อสอบมาขายร่วมกับมินตรา และเป็นคนสั่งให้ขังฉันไว้ในคืนนั้นคือ:\n👉 [ นัท ] (เพื่อนร่วมห้องที่แกล้งทำเป็นคนดีคอยช่วยเหลือเรา!)'
+            }
+        ];
+
+        // ==================== 3. เนื้อเรื่องสุดเข้มข้น 16 บท + หักมุม 2 ชั้น ====================
+        const STORY_NODES = {
+            start: {
+                step: 'CH 01 / 16 • เครื่องที่ถูกทิ้งไว้',
+                time: '01:13 AM',
+                messages: [
+                    { sender: 'npc', name: 'พลอยใส', text: 'ในที่สุด... ก็มีคนกดปลดล็อกเครื่องนี้จนได้...' },
+                    { sender: 'npc', name: 'พลอยใส', text: 'ฟังนะ... แบตเตอรี่เครื่องนี้เหลือแค่ 28% ถ้ามันดับก่อนตี 6 โมงเช้า วิญญาณฉันจะติดอยู่ในตึกนี้ตลอดกาล!' }
+                ],
+                choices: [
+                    { text: 'ใจเย็นๆ พลอยใส เราเก็บมือถือเธอได้ในห้องเก็บของ บอกมาว่าต้องทำยังไง?', suspicion: 5, battCost: 1, next: 'ch2_intro' },
+                    { text: 'นี่มันเรื่องบ้าอะไร?! ใครแกล้งเอาเครื่องมาวางไว้ใช่ไหม!', suspicion: 20, battCost: 2, next: 'ch2_intro' }
+                ]
+            },
+            ch2_intro: {
+                step: 'CH 02 / 16 • เสียงฝีเท้าหน้าห้อง',
+                time: '01:40 AM',
+                messages: [
+                    { sender: 'npc', name: 'นัท (เพื่อนร่วมห้อง)', text: 'เฮ้ย! ทำไมบัญชีของพลอยใสเด้งออนไลน์ขึ้นมาในกลุ่มห้อง ม.5/4 ล่ะ?!' },
+                    { sender: 'npc', name: 'พลอยใส', text: 'นัท... ฉันไม่ได้หายตัวไปเมื่อ 10 ปีก่อน... แต่ฉันโดนฆ่าหมกห้องเก็บของชั้น 3! ลองกดเปิดฟัง [🎙️ เสียง] ข้างบนดูสิ!' },
+                    { sender: 'system', text: '⚠️ เสียงลูกบิดประตูห้องเก็บของถูกบิดจากด้านนอก! มีใครบางคนกำลังเดินอยู่บนตึกเก่า!' }
+                ],
+                choices: [
+                    { text: 'เปิดโหมดประหยัดแบตเตอรี่ (-0% แบต) แล้วแอบดูผ่านช่องประตู', suspicion: 5, battCost: 0, next: 'ch3_escape_room' },
+                    { text: 'เปิดไฟฉายมือถือส่องออกไปที่ประตูทันที!', suspicion: 30, battCost: 3, next: 'ch3_escape_room' }
+                ]
+            },
+            ch3_escape_room: {
+                step: 'CH 03 / 16 • ด่านถอดรหัสที่ 1: ประตูหนีไฟชั้น 3',
+                time: '02:05 AM',
+                glitch: true,
+                messages: [
+                    { sender: 'npc', name: 'พลอยใส', text: 'กลอนประตูห้องเก็บของผุพังแล้ว รีบผลักออกมาที่โถงทางเดินชั้น 3 เร็ว!' },
+                    { sender: 'npc', name: 'นัท (เพื่อนร่วมห้อง)', text: 'ประตูบันไดหนีไฟชั้น 3 ล็อกด้วยรหัส 4 หลัก! ลองเปิดดูใน [🖼️ ภาพ] หลักฐาน #1 เร็ว!' }
+                ],
+                puzzle: {
+                    hint: 'เปิด [🖼️ ภาพ] ดูตัวเลขสีแดง 4 หลักบนกระดานในหลักฐาน #1 แล้วพิมพ์รหัส:',
+                    validAnswers: ['4913'],
+                    battCost: 2,
+                    successNext: 'ch4_stairs_down',
+                    failMsg: '❌ รหัสประตูหนีไฟผิดพลาด! สัญญาณเตือนภัยดังลั่นชั้น 3 (ความเสี่ยง +25%, แบต -3%)'
+                }
+            },
+            ch4_stairs_down: {
+                step: 'CH 04 / 16 • มุ่งหน้าลงชั้น 2',
+                time: '02:30 AM',
+                messages: [
+                    { sender: 'system', text: '🔓 รหัส 4913 ถูกต้อง! ประตูหนีไฟเปิดออก คุณวิ่งลงบันไดมาหลบในห้องพักครูชั้น 2' },
+                    { sender: 'npc', name: 'มินตรา (หัวหน้าห้อง)', text: 'เกิดอะไรขึ้นในกลุ่มแชท?! นัท นายเอาเครื่องของพลอยใสมาปั่นประสาททุกคนเหรอ?!' },
+                    { sender: 'npc', name: 'ครูสมชาย', text: 'ดึกดื่นป่านนี้แล้ว นักเรียนคนไหนแอบเข้าไปในตึกเก่า รีบออกมาเดี๋ยวนี้นะ!' }
+                ],
+                choices: [
+                    { text: 'ถามในแชท: คืนวันศุกร์ที่ 13 เมื่อ 10 ปีก่อน ใครเป็นคนถือพวงกุญแจล็อกประตูตึกเก่า?', suspicion: 5, battCost: 1, next: 'ch5_suspect_check' },
+                    { text: 'เงียบไว้และแอบค้นลิ้นชักโต๊ะทำงานในห้องพักครู', suspicion: 10, battCost: 2, next: 'ch5_suspect_check' }
+                ]
+            },
+            ch5_suspect_check: {
+                step: 'CH 05 / 16 • ด่านสืบสวนที่ 2: จับผิดตารางเวร',
+                time: '02:55 AM',
+                messages: [
+                    { sender: 'npc', name: 'มินตรา (หัวหน้าห้อง)', text: 'คืนนั้นฉันไม่ได้อยู่เวร! นัทต่างหากที่เป็นคนล็อกประตูตึกเก่า!' },
+                    { sender: 'npc', name: 'พลอยใส', text: 'โกหก!! เปิดดู [หลักฐาน #2] ใน [🖼️ ภาพ] สิ... ใครกันแน่ที่เป็นคนถือพวงกุญแจสำรองในคืนวันศุกร์?!' }
+                ],
+                puzzle: {
+                    hint: 'เปิด [🖼️ ภาพ] ดูหลักฐาน #2 แล้วพิมพ์ชื่อ "ผู้ถือพวงกุญแจสำรอง" (ภาษาไทย):',
+                    validAnswers: ['มินตรา'],
+                    battCost: 2,
+                    successNext: 'ch6_expose_mintra',
+                    failMsg: '❌ ชื่อผู้ต้องสงสัยไม่ถูกต้อง! ลองตรวจสอบตารางเวรในหลักฐาน #2 อีกครั้ง'
+                }
+            },
+            ch6_expose_mintra: {
+                step: 'CH 06 / 16 • หน้ากากที่ถูกกระชาก',
+                time: '03:13 AM',
+                triggerCall: true,
+                callerName: 'มินตรา (หัวหน้าห้อง)',
+                callText: '"เสียงมินตราพูดด้วยน้ำเสียงเย็นชา: ...รู้มากเกินไปแล้วนะ... ฉันกำลังเดินลงไปที่ชั้น 2 เตรียมตัวไว้ได้เลย!..."',
+                messages: [
+                    { sender: 'npc', name: 'นัท (เพื่อนร่วมห้อง)', text: 'มินตรา!! เธอจริงๆ ด้วย! เธอเป็นคนขังพลอยใสไว้ในห้องเก็บของใช่ไหม?!' },
+                    { sender: 'npc', name: 'มินตรา (หัวหน้าห้อง)', text: 'หุบปากนะนัท! ยัยนั่นกำลังจะเอาเรื่องข้อสอบรั่วไปฟ้อง ผอ. ฉันแค่ขังไว้ขู่เฉยๆ ไม่คิดว่ามันจะเป็นโรคหอบหืดตาย!' }
+                ],
+                choices: [
+                    { text: 'เธอทำเกินไปแล้วมินตรา! ฉันจะเอาหลักฐานทั้งหมดส่งให้ตำรวจ!', suspicion: 10, unlockPhoto: 2, battCost: 1, next: 'ch7_cctv_clue' },
+                    { text: 'แกล้งทำเป็นยอมตกลงกับมินตรา เพื่อถ่วงเวลาหาทางหนี', suspicion: -5, unlockPhoto: 2, battCost: 1, next: 'ch7_cctv_clue' }
+                ]
+            },
+            ch7_cctv_clue: {
+                step: 'CH 07 / 16 • หลักฐานชิ้นที่ 3 ในกล้องวงจรปิด',
+                time: '03:40 AM',
+                unlockPhoto: 2,
+                messages: [
+                    { sender: 'system', text: '📲 ระบบซิงค์ไฟล์ภาพ [หลักฐาน #3] จากเซิร์ฟเวอร์กล้องวงจรปิดเข้าสู่คลังภาพแล้ว!' },
+                    { sender: 'npc', name: 'พลอยใส', text: 'มินตราทำของสำคัญตกไว้หน้าห้องเก็บของคืนนั้น... เปิดดูในวงกลมสีแดงของ [หลักฐาน #3] สิ!' }
+                ],
+                choices: [
+                    { text: 'มันคือ "บัตรประจำตัวสภานักเรียน" ของมินตรา! หลักฐานมัดตัวแน่นหนา!', suspicion: -10, unlockPhoto: 3, battCost: 1, next: 'ch8_diary_clue' },
+                    { text: 'มันคือ "พวงกุญแจห้องพักครู"', suspicion: 25, unlockPhoto: 3, battCost: 2, next: 'ch8_diary_clue' }
+                ]
+            },
+            ch8_diary_clue: {
+                step: 'CH 08 / 16 • มุ่งหน้าสู่โถงตู้เซฟชั้น 1',
+                time: '04:05 AM',
+                glitch: true,
+                unlockPhoto: 3,
+                messages: [
+                    { sender: 'system', text: '⚠️ เสียงฝีเท้าหนักๆ วิ่งลงบันไดมาถึงชั้น 2 แล้ว! คุณรีบหนีลงบันไดหนีไฟมายังโถงชั้น 1' },
+                    { sender: 'npc', name: 'พลอยใส', text: 'ตรงมุมห้องโถงชั้น 1 มีตู้เซฟเหล็กซ่อนอยู่! ในนั้นมีแฟลชไดรฟ์หลักฐานข้อสอบรั่วตัวจริง!' },
+                    { sender: 'system', text: '📲 ปลดล็อก [หลักฐาน #4: แชทลับที่แคปไว้] ในคลังภาพเรียบร้อย!' }
+                ],
+                choices: [
+                    { text: 'เข้าไปที่ตู้เซฟเหล็กชั้น 1 ทันที!', suspicion: 5, battCost: 1, next: 'ch9_safe_puzzle' },
+                    { text: 'แวะชาร์จแบตมือถือที่ปลั๊กไฟฉุกเฉิน 30 วินาที (+8% แบต แต่เสี่ยงโดนเจอ!)', suspicion: 20, battCost: -8, next: 'ch9_safe_puzzle' }
+                ]
+            },
+            ch9_safe_puzzle: {
+                step: 'CH 09 / 16 • ด่านถอดรหัสที่ 3: ตู้เซฟเก็บหลักฐาน',
+                time: '04:30 AM',
+                unlockPhoto: 3,
+                messages: [
+                    { sender: 'npc', name: 'พลอยใส', text: 'เร็วเข้า! เงาของมินตรากำลังส่องไฟฉายมาทางโถงชั้น 1 แล้ว! รหัสตู้เซฟ 4 หลักอยู่ใน [หลักฐาน #4]!' }
+                ],
+                puzzle: {
+                    hint: 'เปิด [🖼️ ภาพ] ดูตัวเลขสีฟ้า 4 หลักในหลักฐาน #4 แล้วพิมพ์รหัสตู้เซฟ:',
+                    validAnswers: ['0813'],
+                    battCost: 2,
+                    successNext: 'ch10_safe_unlocked',
+                    failMsg: '❌ รหัสตู้เซฟผิดพลาด! เสียงสัญญาณดังตี๊ดลั่นห้องโถง (ความเสี่ยง +25%, แบต -3%)'
+                }
+            },
+            ch10_safe_unlocked: {
+                step: 'CH 10 / 16 • แฟลชไดรฟ์ความจริง',
+                time: '04:50 AM',
+                messages: [
+                    { sender: 'system', text: '🔓 ตู้เซฟเปิดออก! คุณคว้า [แฟลชไดรฟ์หลักฐาน] มาได้สำเร็จ!' },
+                    { sender: 'npc', name: 'มินตรา (หัวหน้าห้อง)', text: 'เจอตัวแกแล้ว!! ส่งมือถือกับแฟลชไดรฟ์มานี่เดี๋ยวนี้!!' },
+                    { sender: 'npc', name: 'นัท (เพื่อนร่วมห้อง)', text: 'ฉันรออยู่ตรงประตูลับชั้นใต้ดินแล้ว! รีบลงมาเอาแฟลชไดรฟ์มาให้ฉัน เดี๋ยวฉันเอาไปส่งตำรวจให้เอง!' }
+                ],
+                choices: [
+                    { text: 'วิ่งลงบันไดไปชั้นใต้ดินทันที!', suspicion: 5, unlockPhoto: 4, battCost: 1, next: 'ch11_basement_map' },
+                    { text: 'ปาเก้าอี้ขวางทางมินตราแล้ววิ่งลงชั้นใต้ดิน!', suspicion: -5, unlockPhoto: 4, battCost: 1, next: 'ch11_basement_map' }
+                ]
+            },
+            ch11_basement_map: {
+                step: 'CH 11 / 16 • ด่านถอดรหัสที่ 4: ทางวงกตชั้นใต้ดิน',
+                time: '05:10 AM',
+                glitch: true,
+                unlockPhoto: 4,
+                triggerCall: true,
+                callerName: 'พลอยใส (สัญญาณขาดหาย)',
+                callText: '"เสียงพลอยใสสะอื้น: ...แบตใกล้หมดแล้ว... ดูแผนผังในหลักฐาน #5... และอย่าลืมอ่าน [📝 โน้ต] ก่อนตัดสินใจเชื่อใจใคร!..."',
+                messages: [
+                    { sender: 'system', text: '📲 ปลดล็อก [หลักฐาน #5: แผนผังทางออกลับ] ในคลังภาพ!' },
+                    { sender: 'npc', name: 'นัท (เพื่อนร่วมห้อง)', text: 'ทางแยกชั้นใต้ดินมี 3 ทิศ! รีบดูแผนผังใน [🖼️ ภาพ] แล้วพิมพ์ชื่อทิศทางออกลับเร็ว!' }
+                ],
+                puzzle: {
+                    hint: 'เปิด [🖼️ ภาพ] ดูหลักฐาน #5 แล้วพิมพ์ชื่อทิศที่เป็นทางออกลับ (เช่น ทิศเหนือ):',
+                    validAnswers: ['ทิศตะวันตก', 'ตะวันตก'],
+                    battCost: 2,
+                    successNext: 'ch12_double_twist',
+                    failMsg: '❌ วิ่งผิดทิศ! นั่นมันทางตัน มินตราตามมาทันแล้ว! (ความเสี่ยง +30%, แบต -3%)'
+                }
+            },
+            ch12_double_twist: {
+                step: 'CH 12 / 16 • หักมุมชั้นที่ 2: เงาหลังประตูเหล็ก',
+                time: '05:30 AM',
+                glitch: true,
+                messages: [
+                    { sender: 'system', text: '🏃‍♂️ คุณวิ่งทะลุโถงทิศตะวันตกมาถึงประตูเหล็กทางออกลับได้สำเร็จ และพบคนยืนรออยู่ตรงนั้น!' },
+                    { sender: 'npc', name: 'นัท (เพื่อนร่วมห้อง)', text: 'เยี่ยมมาก! รีบส่งแฟลชไดรฟ์หลักฐานกับมือถือเครื่องนั้นมาให้ฉันเร็ว!' },
+                    { sender: 'npc', name: 'พลอยใส', text: 'เดี๋ยวก่อน!! อย่าส่งให้มัน!! ฟัง [🎙️ เสียง] และอ่าน [📝 โน้ต] หน้าสุดท้ายเดี๋ยวนี้!! ใครคือผู้สมรู้ร่วมคิดตัวจริง?!' }
+                ],
+                puzzle: {
+                    hint: 'เปิด [📝 โน้ต] หน้า 2 ดูชื่อผู้สมรู้ร่วมคิดตัวจริงที่ร่วมมือกับมินตรา แล้วพิมพ์ชื่อ:',
+                    validAnswers: ['นัท'],
+                    battCost: 1,
+                    successNext: 'ch13_expose_nut',
+                    failMsg: '❌ ไม่ใช่คนนั้น! เปิดอ่าน [📝 โน้ต] หน้าสุดท้ายแล้วพิมพ์ชื่อคนร้ายตัวจริง!'
+                }
+            },
+            ch13_expose_nut: {
+                step: 'CH 13 / 16 • เปิดโปงบอสใหญ่ตัวจริง!',
+                time: '05:45 AM',
+                messages: [
+                    { sender: 'npc', name: 'นัท (เพื่อนร่วมห้อง)', text: 'ชิ... รู้ตัวจนได้สินะ! ใช่ ฉันเองแหละที่เป็นคนขโมยข้อสอบมาขายแล้วให้มินตราเป็นคนล็อกประตูขังยัยพลอยใส!' },
+                    { sender: 'npc', name: 'นัท (เพื่อนร่วมห้อง)', text: 'ในเมื่อรู้ความจริงแล้ว แกก็อยู่เป็นเพื่อนพลอยใสที่นี่ไปอีกคนละกัน!' },
+                    { sender: 'system', text: '🚨 เสียงไซเรนรถตำรวจดังกระหึ่มหน้าโรงเรียน! ครูสมชายพากำลังตำรวจบุกพังประตูใหญ่เข้ามาแล้ว!' }
+                ],
+                choices: [
+                    { text: 'โยนแฟลชไดรฟ์และมือถือให้ตำรวจที่บุกเข้ามา และล็อกประตูขังนัทกับมินตราไว้ข้างใน!', suspicion: 0, battCost: 1, next: 'ch14_finale' },
+                    { text: 'พุ่งเข้าแย่งกุญแจมือจากนัทเพื่อขัดขวางไม่ให้หนี!', suspicion: 10, battCost: 1, next: 'ch14_finale' }
+                ]
+            },
+            ch14_finale: {
+                step: 'CH 14 / 16 • รุ่งอรุณแห่งความยุติธรรม',
+                time: '06:00 AM',
+                messages: [
+                    { sender: 'system', text: '👮‍♂️ ตำรวจเข้าจับกุมตัวทั้ง "มินตรา" และ "นัท" ได้พร้อมของกลางครบถ้วน ปิดคดีปริศนา 10 ปีห้อง ม.5/4!' },
+                    { sender: 'npc', name: 'พลอยใส', text: 'ขอบคุณนะ... ทั้งหลักฐานภาพ เสียง และความกล้าหาญของคุณ... ฉันหมดห่วงแล้ว ลาก่อน...' },
+                    { sender: 'system', text: '🌅 เวลา 06:00 AM — เสียงระฆังโรงเรียนดังกังวาน แสงอาทิตย์ยามเช้าสาดส่องเข้ามาในตึกเก่า' }
+                ],
+                choices: [
+                    { text: 'ดูบทสรุปฉากจบที่แท้จริง (SECRET TRUE ENDING)', suspicion: 0, battCost: 0, next: 'end_true' }
+                ]
+            }
+        };
+
+        // ==================== 4. ตัวแปรสถานะเกม & ระบบเก็บฉากจบ ====================
+        let suspicion = 15;
+        let battery = 28;
+        let unlockedPhotos = [EVIDENCE_PHOTOS[0], EVIDENCE_PHOTOS[1]];
+        let isTyping = false;
+        let currentNodeKey = 'start';
+        let unlockedEndings = JSON.parse(localStorage.getItem('lost_phone_endings_v1') || '[]');
+
+        // ==================== การตั้งค่า API URL & TOKEN ====================
+        const API_CFG_KEY = 'lost_phone_api_config_v1';
+        let apiConfig = JSON.parse(localStorage.getItem(API_CFG_KEY) || '{"url":"","token":""}');
+
+        function openSettingsModal() {
+            playChatSfx('msg');
+            document.getElementById('cfg-api-url').value = apiConfig.url || '';
+            document.getElementById('cfg-api-token').value = apiConfig.token || '';
+            const statusEl = document.getElementById('cfg-status-msg');
+            statusEl.classList.add('hidden');
+            document.getElementById('modal-settings').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('modal-settings').classList.add('hidden');
+        }
+
+        function showCfgStatus(text, isSuccess) {
+            const statusEl = document.getElementById('cfg-status-msg');
+            statusEl.textContent = text;
+            statusEl.className = isSuccess
+                ? 'text-[11px] px-3 py-2 rounded-xl border bg-emerald-950/60 border-emerald-700 text-emerald-300'
+                : 'text-[11px] px-3 py-2 rounded-xl border bg-rose-950/60 border-rose-700 text-rose-300';
+            statusEl.classList.remove('hidden');
+        }
+
+        function saveApiSettings() {
+            const url = document.getElementById('cfg-api-url').value.trim();
+            const token = document.getElementById('cfg-api-token').value.trim();
+            apiConfig = { url, token };
+            localStorage.setItem(API_CFG_KEY, JSON.stringify(apiConfig));
+            showCfgStatus('✅ บันทึก URL และ Token เรียบร้อยแล้ว', true);
+            playChatSfx('msg');
+        }
+
+        async function sendGameEventToApi(eventName, payload = {}) {
+            if (!apiConfig.url) return;
+            try {
+                let targetUrl = apiConfig.url.trim();
+                const headers = { 'Content-Type': 'application/json' };
+                if (apiConfig.token) {
+                    headers['Authorization'] = `Bearer ${apiConfig.token}`;
+                }
+
+                // ตรวจสอบว่าเป็น URL ของฐานข้อมูล Turso หรือไม่ (libsql:// หรือ turso.io)
+                if (targetUrl.startsWith('libsql://') || targetUrl.includes('turso.io')) {
+                    const httpBase = targetUrl.replace(/^libsql:\/\//, 'https://').replace(/\/+$/, '');
+                    targetUrl = `${httpBase}/v2/pipeline`;
+
+                    const response = await fetch(targetUrl, {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({
+                            requests: [
+                                {
+                                    type: 'execute',
+                                    stmt: {
+                                        sql: `CREATE TABLE IF NOT EXISTS game_logs (
+                                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                            event_name TEXT,
+                                            node_key TEXT,
+                                            suspicion INTEGER,
+                                            battery INTEGER,
+                                            payload TEXT,
+                                            created_at TEXT
+                                        )`
+                                    }
+                                },
+                                {
+                                    type: 'execute',
+                                    stmt: {
+                                        sql: `INSERT INTO game_logs (event_name, node_key, suspicion, battery, payload, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+                                        args: [
+                                            { type: 'text', value: String(eventName) },
+                                            { type: 'text', value: String(currentNodeKey || '') },
+                                            { type: 'integer', value: String(suspicion) },
+                                            { type: 'integer', value: String(battery) },
+                                            { type: 'text', value: JSON.stringify(payload) },
+                                            { type: 'text', value: new Date().toISOString() }
+                                        ]
+                                    }
+                                },
+                                { type: 'close' }
+                            ]
+                        })
+                    });
+                    return { ok: response.ok, status: response.status };
+                }
+
+                // กรณีเป็น Webhook / REST API ทั่วไป
+                const response = await fetch(targetUrl, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        event: eventName,
+                        timestamp: new Date().toISOString(),
+                        state: {
+                            node: currentNodeKey,
+                            suspicion,
+                            battery,
+                            ...payload
+                        }
+                    })
+                });
+                return { ok: response.ok, status: response.status };
+            } catch (err) {
+                return { ok: false, error: err.message };
+            }
+        }
+
+        async function testApiConnection() {
+            saveApiSettings();
+            if (!apiConfig.url) {
+                showCfgStatus('⚠️ กรุณากรอก URL ก่อนทดสอบส่งข้อมูล', false);
+                return;
+            }
+            showCfgStatus('⏳ กำลังทดสอบเชื่อมต่อ...', true);
+            const res = await sendGameEventToApi('test_connection', { message: 'ทดสอบการเชื่อมต่อจากเกมแชทมรณะ' });
+            if (res && res.ok) {
+                showCfgStatus(`✅ เชื่อมต่อสำเร็จ (HTTP ${res.status})`, true);
+            } else {
+                const detail = res?.status ? `HTTP ${res.status}` : (res?.error || 'ตรวจสอบ CORS หรือ URL');
+                showCfgStatus(`❌ ส่งข้อมูลไม่สำเร็จ (${detail})`, false);
+            }
+        }
+
+        function appendMessage(msg) {
+            const feed = document.getElementById('chat-feed');
+            const div = document.createElement('div');
+            div.className = 'msg-bubble';
+
+            if (msg.sender === 'system') {
+                div.innerHTML = `<div class="text-center text-[11px] bg-rose-950/50 border border-rose-900/60 text-rose-300 py-1.5 px-3 rounded-xl">${msg.text}</div>`;
+            } else if (msg.sender === 'player') {
+                div.className += ' flex justify-end';
+                div.innerHTML = `<div class="bg-rose-600 text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-tr-xs max-w-[82%] shadow-md">${msg.text}</div>`;
+            } else {
+                div.className += ' flex items-start gap-2';
+                const avatar = msg.name && msg.name.includes('พลอยใส') ? '👻' : (msg.name && msg.name.includes('นัท') ? '🧑' : (msg.name && msg.name.includes('มินตรา') ? '👩' : '👨'));
+                div.innerHTML = `
+                    <div class="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs shrink-0 mt-1">${avatar}</div>
+                    <div class="max-w-[82%]">
+                        <div class="text-[10px] text-zinc-400 font-semibold mb-0.5 ml-1">${msg.name || 'ไม่ทราบชื่อ'}</div>
+                        <div class="bg-zinc-900 border border-zinc-800 text-zinc-100 text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-tl-xs shadow-sm">${msg.text}</div>
+                    </div>
+                `;
+            }
+
+            feed.appendChild(div);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function updateStatusUI() {
+            suspicion = Math.max(0, Math.min(100, suspicion));
+            battery = Math.max(0, Math.min(100, battery));
+
+            const bar = document.getElementById('suspicion-bar');
+            const text = document.getElementById('suspicion-text');
+            if (bar) bar.style.width = `${suspicion}%`;
+            if (text) text.textContent = `${suspicion}%`;
+
+            const battTop = document.getElementById('phone-batt');
+            const battSub = document.getElementById('batt-sub-text');
+            if (battTop) battTop.textContent = `${battery}% 🔋`;
+            if (battSub) battSub.textContent = `${battery}%`;
+
+            const photoBadge = document.getElementById('photo-count-badge');
+            if (photoBadge) photoBadge.textContent = unlockedPhotos.length;
+        }
+
+        function updateEndingCounter() {
+            const el = document.getElementById('lock-endings-count');
+            if (el) el.textContent = `${unlockedEndings.length} / 4 แบบ`;
+            const authEndingsEl = document.getElementById('auth-endings-display');
+            if (authEndingsEl) authEndingsEl.textContent = `${unlockedEndings.length}/4`;
+        }
+
+        // ==================== ระบบสมัครสมาชิก & เข้าสู่ระบบ ====================
+        const LP_USERS_KEY = 'lost_phone_users_v1';
+        const LP_SESSION_KEY = 'lost_phone_session_v1';
+
+        function getLpUsers() {
+            try { return JSON.parse(localStorage.getItem(LP_USERS_KEY) || '{}'); } catch (e) { return {}; }
+        }
+
+        function saveLpUsers(users) {
+            localStorage.setItem(LP_USERS_KEY, JSON.stringify(users));
+        }
+
+        function getLpCurrentUser() {
+            return localStorage.getItem(LP_SESSION_KEY) || null;
+        }
+
+        function openAuthModal(tab = 'login') {
+            playChatSfx('msg');
+            document.getElementById('auth-status-msg').classList.add('hidden');
+            switchAuthTab(tab);
+            document.getElementById('modal-auth').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('modal-auth').classList.add('hidden');
+        }
+
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-register').classList.toggle('hidden', isLogin);
+            document.getElementById('auth-tab-login').className = isLogin
+                ? 'py-1.5 rounded-lg text-xs font-title font-bold bg-rose-600 text-white transition'
+                : 'py-1.5 rounded-lg text-xs font-title font-bold text-zinc-400 hover:text-white transition';
+            document.getElementById('auth-tab-register').className = !isLogin
+                ? 'py-1.5 rounded-lg text-xs font-title font-bold bg-rose-600 text-white transition'
+                : 'py-1.5 rounded-lg text-xs font-title font-bold text-zinc-400 hover:text-white transition';
+            document.getElementById('auth-status-msg').classList.add('hidden');
+        }
+
+        function showAuthStatus(text, isSuccess) {
+            const el = document.getElementById('auth-status-msg');
+            el.textContent = text;
+            el.className = isSuccess
+                ? 'text-[11px] px-3 py-2 rounded-xl border bg-emerald-950/60 border-emerald-700 text-emerald-300'
+                : 'text-[11px] px-3 py-2 rounded-xl border bg-rose-950/60 border-rose-700 text-rose-300';
+            el.classList.remove('hidden');
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+
+            if (password !== confirm) {
+                showAuthStatus('❌ รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน', false);
+                return;
+            }
+
+            const users = getLpUsers();
+            if (users[username]) {
+                showAuthStatus('⚠️ ชื่อผู้ใช้นี้มีคนใช้แล้ว กรุณาใช้ชื่ออื่น', false);
+                return;
+            }
+
+            users[username] = { password, createdAt: new Date().toISOString() };
+            saveLpUsers(users);
+            localStorage.setItem(LP_SESSION_KEY, username);
+            updateAuthUI();
+            sendGameEventToApi('user_register', { username });
+            showAuthStatus('✅ สมัครสมาชิกสำเร็จ!', true);
+            document.getElementById('form-register').reset();
+            setTimeout(() => closeAuthModal(), 800);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const users = getLpUsers();
+
+            if (!users[username] || users[username].password !== password) {
+                showAuthStatus('❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', false);
+                return;
+            }
+
+            localStorage.setItem(LP_SESSION_KEY, username);
+            updateAuthUI();
+            sendGameEventToApi('user_login', { username });
+            showAuthStatus('✅ เข้าสู่ระบบสำเร็จ!', true);
+            document.getElementById('form-login').reset();
+            setTimeout(() => closeAuthModal(), 700);
+        }
+
+        function logoutUser() {
+            localStorage.removeItem(LP_SESSION_KEY);
+            updateAuthUI();
+        }
+
+        function updateAuthUI() {
+            const username = getLpCurrentUser();
+            const btn = document.getElementById('btn-open-auth');
+            const bar = document.getElementById('auth-profile-bar');
+            if (!btn || !bar) return;
+
+            if (username) {
+                btn.classList.add('hidden');
+                bar.classList.remove('hidden');
+                document.getElementById('auth-username-display').textContent = username;
+                updateEndingCounter();
+            } else {
+                btn.classList.remove('hidden');
+                bar.classList.add('hidden');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateAuthUI();
+            updateEndingCounter();
+        });
+
+        function triggerGlitch() {
+            const device = document.getElementById('phone-device');
+            if (!device) return;
+            device.classList.remove('glitch-active');
+            void device.offsetWidth;
+            device.classList.add('glitch-active');
+            playChatSfx('ghost');
+            setTimeout(() => device.classList.remove('glitch-active'), 360);
+        }
+
+        async function loadStoryNode(nodeKey) {
+            if (nodeKey && nodeKey.startsWith('end_')) {
+                showEnding(nodeKey);
+                return;
+            }
+            const node = STORY_NODES[nodeKey];
+            if (!node) return;
+
+            currentNodeKey = nodeKey;
+            isTyping = true;
+
+            const stepEl = document.getElementById('step-counter');
+            if (stepEl) stepEl.textContent = node.step || '';
+            const clockEl = document.getElementById('phone-clock');
+            if (clockEl && node.time) clockEl.textContent = node.time;
+
+            if (typeof node.unlockPhoto === 'number' && EVIDENCE_PHOTOS[node.unlockPhoto]) {
+                const photo = EVIDENCE_PHOTOS[node.unlockPhoto];
+                if (!unlockedPhotos.some(p => p.id === photo.id)) {
+                    unlockedPhotos.push(photo);
+                    const badge = document.getElementById('badge-gallery');
+                    if (badge) badge.classList.remove('hidden');
+                    updateStatusUI();
+                }
+            }
+
+            if (node.glitch) triggerGlitch();
+
+            const replyBox = document.getElementById('reply-options');
+            const puzzleBox = document.getElementById('puzzle-input-box');
+            const promptLabel = document.getElementById('action-prompt-label');
+            const typingEl = document.getElementById('typing-indicator');
+            const typingName = document.getElementById('typing-name');
+
+            replyBox.innerHTML = '';
+            replyBox.classList.add('hidden');
+            puzzleBox.classList.add('hidden');
+
+            sendGameEventToApi('story_node', { node: nodeKey });
+
+            for (const msg of (node.messages || [])) {
+                if (msg.sender === 'npc') {
+                    if (typingName) typingName.textContent = msg.name || 'พลอยใส';
+                    if (typingEl) typingEl.classList.remove('hidden');
+                    await delay(650);
+                    if (typingEl) typingEl.classList.add('hidden');
+                    playChatSfx('msg');
+                } else {
+                    await delay(350);
+                    playChatSfx('ghost');
+                }
+                appendMessage(msg);
+            }
+
+            if (node.triggerCall) {
+                setTimeout(() => {
+                    triggerIncomingCall(node.callerName, node.callText);
+                }, 400);
+            }
+
+            isTyping = false;
+
+            if (node.puzzle) {
+                if (promptLabel) promptLabel.textContent = '🔐 พิมพ์รหัสผ่านหรือคำตอบ:';
+                const hintEl = document.getElementById('puzzle-hint-text');
+                if (hintEl) hintEl.textContent = node.puzzle.hint;
+                puzzleBox.classList.remove('hidden');
+                const inputEl = document.getElementById('puzzle-answer-field');
+                if (inputEl) inputEl.focus();
+            } else if (node.choices) {
+                if (promptLabel) promptLabel.textContent = 'เลือกการกระทำของคุณ:';
+                replyBox.classList.remove('hidden');
+                node.choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full text-left py-2.5 px-3.5 rounded-xl bg-zinc-800 hover:bg-rose-600/90 border border-zinc-700 hover:border-rose-400 text-xs sm:text-sm text-zinc-100 font-medium transition active:scale-[0.98]';
+                    btn.textContent = choice.text;
+                    btn.onclick = () => selectChoice(choice);
+                    replyBox.appendChild(btn);
+                });
+            }
+        }
+
+        function unlockPhone() {
+            playChatSfx('msg');
+            document.getElementById('screen-lock').classList.add('hidden');
+            document.getElementById('screen-chat').classList.remove('hidden');
+            suspicion = 15;
+            battery = 28;
+            unlockedPhotos = [EVIDENCE_PHOTOS[0], EVIDENCE_PHOTOS[1]];
+            updateStatusUI();
+            document.getElementById('chat-feed').innerHTML = '';
+            sendGameEventToApi('game_start');
+            loadStoryNode('start');
+        }
+
+        function selectChoice(choice) {
+            if (isTyping) return;
+            playChatSfx('msg');
+
+            appendMessage({ sender: 'player', text: choice.text });
+            suspicion += (choice.suspicion || 0);
+            battery -= (choice.battCost || 1);
+            updateStatusUI();
+
+            if (battery <= 0) {
+                setTimeout(() => showEnding('end_battery'), 600);
+                return;
+            }
+            if (suspicion >= 100) {
+                setTimeout(() => showEnding('end_bad'), 600);
+                return;
+            }
+
+            setTimeout(() => loadStoryNode(choice.next), 400);
+        }
+
+        function submitPuzzleAnswer() {
+            if (isTyping) return;
+            const node = STORY_NODES[currentNodeKey];
+            if (!node || !node.puzzle) return;
+
+            const inputEl = document.getElementById('puzzle-answer-field');
+            const rawVal = inputEl.value.trim();
+            if (!rawVal) return;
+
+            appendMessage({ sender: 'player', text: `🔐 ป้อนคำตอบ: [ ${rawVal} ]` });
+            inputEl.value = '';
+
+            const isCorrect = node.puzzle.validAnswers.some(ans => ans.toLowerCase() === rawVal.toLowerCase());
+            if (isCorrect) {
+                playChatSfx('msg');
+                battery -= (node.puzzle.battCost || 1);
+                updateStatusUI();
+                if (battery <= 0) {
+                    setTimeout(() => showEnding('end_battery'), 600);
+                    return;
+                }
+                setTimeout(() => loadStoryNode(node.puzzle.successNext), 400);
+            } else {
+                triggerGlitch();
+                suspicion += 25;
+                battery -= 3;
+                updateStatusUI();
+                appendMessage({ sender: 'system', text: node.puzzle.failMsg });
+
+                if (battery <= 0) {
+                    setTimeout(() => showEnding('end_battery'), 800);
+                    return;
+                }
+                if (suspicion >= 100) {
+                    setTimeout(() => showEnding('end_bad'), 800);
+                    return;
+                }
+            }
+        }
+
+        // ==================== 5. ระบบสายโทรเข้าและ 3 แอปสืบสวนในเครื่อง ====================
+        function triggerIncomingCall(callerName, customText) {
+            playChatSfx('ring');
+            document.getElementById('call-caller-name').textContent = callerName || 'สายเรียกเข้าปริศนา';
+            document.getElementById('call-transcript').textContent = customText;
+            document.getElementById('phone-device').classList.add('vibrate-phone');
+            document.getElementById('call-transcript').classList.add('hidden');
+            document.getElementById('call-buttons').classList.remove('hidden');
+            document.getElementById('screen-call').classList.remove('hidden');
+        }
+
+        function handleCallAction(action) {
+            document.getElementById('phone-device').classList.remove('vibrate-phone');
+            if (action === 'accept') {
+                playChatSfx('ghost');
+                document.getElementById('call-transcript').classList.remove('hidden');
+                document.getElementById('call-buttons').classList.add('hidden');
+                battery -= 1;
+                updateStatusUI();
+                setTimeout(() => {
+                    document.getElementById('screen-call').classList.add('hidden');
+                }, 3200);
+            } else {
+                playChatSfx('msg');
+                document.getElementById('screen-call').classList.add('hidden');
+            }
+        }
+
+        function openAppModal(appType) {
+            playChatSfx('msg');
+            const titleEl = document.getElementById('modal-app-title');
+            const subEl = document.getElementById('modal-app-sub');
+            const list = document.getElementById('app-content-list');
+            list.innerHTML = '';
+
+            // อัปเดตสีปุ่มแท็บด้านบน
+            ['gallery', 'audio', 'notes'].forEach(t => {
+                const btn = document.getElementById(`subtab-${t}`);
+                btn.className = t === appType
+                    ? 'py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-zinc-950 shadow-xs'
+                    : 'py-1.5 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700';
+            });
+
+            if (appType === 'gallery') {
+                document.getElementById('badge-gallery').classList.add('hidden');
+                titleEl.textContent = '🖼️ คลังภาพและหลักฐานในเครื่อง';
+                subEl.textContent = 'สังเกตตัวเลข สัญลักษณ์ และชื่อคนในภาพอย่างละเอียด!';
+
+                unlockedPhotos.forEach(photo => {
+                    const card = document.createElement('div');
+                    card.className = "bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5 shadow-lg";
+                    card.innerHTML = `
+                        <div class="text-xs font-bold text-amber-300">${photo.title}</div>
+                        <div class="w-full rounded-xl bg-zinc-950">${photo.svg}</div>
+                        <p class="text-xs text-zinc-300 leading-relaxed bg-zinc-950/80 p-2.5 rounded-xl border border-zinc-800/80">${photo.caption}</p>
+                    `;
+                    list.appendChild(card);
+                });
+            } else if (appType === 'audio') {
+                document.getElementById('badge-audio').classList.add('hidden');
+                titleEl.textContent = '🎙️ เครื่องบันทึกเสียง (Voice Memos)';
+                subEl.textContent = 'ไฟล์เสียงสุดท้ายที่พลอยใสแอบบันทึกไว้ก่อนหมดลมหายใจ';
+
+                VOICE_MEMOS.forEach((memo, i) => {
+                    const card = document.createElement('div');
+                    card.className = "bg-zinc-900 border border-sky-900/60 rounded-2xl p-4 space-y-3 shadow-lg";
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-sky-400">${memo.title}</div>
+                                <div class="text-[10px] text-zinc-500">${memo.date}</div>
+                            </div>
+                            <button onclick="playVoiceMemo(${i})" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1">
+                                ▶ เล่นเสียง
+                            </button>
+                        </div>
+                        <div id="wave-${i}" class="hidden flex items-center justify-center gap-1 h-7 bg-zinc-950 rounded-xl px-4 border border-sky-900/40">
+                            <span class="w-1 bg-sky-400 rounded-full wave-bar" style="animation-delay:0s"></span>
+                            <span class="w-1 bg-sky-400 rounded-full wave-bar" style="animation-delay:0.1s"></span>
+                            <span class="w-1 bg-sky-400 rounded-full wave-bar" style="animation-delay:0.2s"></span>
+                            <span class="w-1 bg-sky-400 rounded-full wave-bar" style="animation-delay:0.3s"></span>
+                            <span class="w-1 bg-sky-400 rounded-full wave-bar" style="animation-delay:0.15s"></span>
+                            <span class="text-[10px] font-mono-code text-sky-300 ml-2">PLAYING AUDIO...</span>
+                        </div>
+                        <div class="text-xs text-zinc-200 leading-relaxed bg-zinc-950 p-3 rounded-xl border border-zinc-800 italic">
+                            ${memo.transcript}
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+            } else if (appType === 'notes') {
+                document.getElementById('badge-notes').classList.add('hidden');
+                titleEl.textContent = '📝 สมุดโน้ตลับ (Secret Notes)';
+                subEl.textContent = 'บันทึกข้อความส่วนตัวที่ถูกซ่อนไว้ในเครื่อง';
+
+                SECRET_NOTES.forEach(note => {
+                    const card = document.createElement('div');
+                    card.className = "bg-zinc-900 border border-purple-900/60 rounded-2xl p-4 space-y-2 shadow-lg";
+                    card.innerHTML = `
+                        <div class="text-xs font-bold text-purple-400">${note.title}</div>
+                        <pre class="whitespace-pre-wrap font-sans text-xs text-zinc-200 leading-relaxed bg-zinc-950 p-3 rounded-xl border border-zinc-800">${note.body}</pre>
+                    `;
+                    list.appendChild(card);
+                });
+            }
+
+            document.getElementById('modal-app').classList.remove('hidden');
+        }
+
+        function playVoiceMemo(idx) {
+            playChatSfx('ghost');
+            const wave = document.getElementById(`wave-${idx}`);
+            if (wave) {
+                wave.classList.remove('hidden');
+                setTimeout(() => wave.classList.add('hidden'), 2500);
+            }
+        }
+
+        function closeAppModal() {
+            document.getElementById('modal-app').classList.add('hidden');
+        }
+
+        // ==================== 6. หน้าจอสรุปฉากจบ ====================
+        function showEnding(endKey) {
+            document.getElementById('phone-device').classList.remove('vibrate-phone');
+            document.getElementById('screen-chat').classList.add('hidden');
+            document.getElementById('screen-end').classList.remove('hidden');
+            sendGameEventToApi('game_end', { ending: endKey });
+            if (!unlockedEndings.includes(endKey)) {
+                unlockedEndings.push(endKey);
+                localStorage.setItem('lost_phone_endings_v1', JSON.stringify(unlockedEndings));
+                updateEndingCounter();
+            }
+
+            const endings = {
+                end_true: {
+                    emoji: '🌅🚓',
+                    badge: 'SECRET TRUE ENDING • ปิดคดีสมบูรณ์ 100%',
+                    badgeClass: 'bg-emerald-950 text-emerald-400 border-emerald-700',
+                    title: 'เปิดโปงทั้งแก๊ง & คืนความยุติธรรม!',
+                    desc: 'คุณใช้หลักฐานครบทั้ง [ภาพถ่าย] [ไฟล์เสียง] และ [โน้ตลับ] เปิดโปงทั้ง "มินตรา" และ "นัท" ผู้บงการตัวจริงได้สำเร็จ ตำรวจจับกุมตัวทั้งคู่ และวิญญาณของพลอยใสก็ได้ไปสู่สุคติอย่างสงบ'
+                },
+                end_battery: {
+                    emoji: '🪫🖤',
+                    badge: 'BAD ENDING • แบตเตอรี่หมดกลางทาง',
+                    badgeClass: 'bg-amber-950 text-amber-400 border-amber-700',
+                    title: 'หน้าจอดับวูบลงในความมืด...',
+                    desc: 'แบตเตอรี่เหลือ 0% ก่อนที่คุณจะหาทางออกเจอ ความมืดกลืนกินทุกสิ่งพร้อมเสียงฝีเท้าของคนร้ายที่เดินเข้ามาใกล้ขึ้นเรื่อยๆ...'
+                },
+                end_bad: {
+                    emoji: '💀📵',
+                    badge: 'BAD ENDING • โดนจับได้ในตึกเก่า',
+                    badgeClass: 'bg-rose-950 text-rose-400 border-rose-700',
+                    title: 'คุณติดอยู่ในห้องเก็บของตลอดกาล...',
+                    desc: 'คุณตอบผิดและส่งเสียงดังจนถูกจับได้ ประตูห้องเก็บของถูกปิดล็อกจากด้านนอกอีกครั้ง เหมือนกับชะตากรรมของพลอยใสเมื่อ 10 ปีก่อน...'
+                }
+            };
+
+            const data = endings[endKey] || endings.end_bad;
+            document.getElementById('end-emoji').textContent = data.emoji;
+            document.getElementById('end-badge').textContent = data.badge;
+            document.getElementById('end-badge').className = `inline-block text-xs font-bold px-3 py-1 rounded-full border ${data.badgeClass}`;
+            document.getElementById('end-title').textContent = data.title;
+            document.getElementById('end-desc').textContent = data.desc;
+        }
+
+        function restartGame() {
+            document.getElementById('screen-end').classList.add('hidden');
+            document.getElementById('screen-lock').classList.remove('hidden');
+        }
+
+        function delay(ms) {
+            return new Promise(res => setTimeout(res, ms));
+        }
+    </script>
+</body>
+</html>
